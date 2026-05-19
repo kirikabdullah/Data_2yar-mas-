@@ -1,0 +1,91 @@
+Metric: Normalized Equal-Pollutant Station MAE
+==============================================
+
+Primary Score
+-------------
+
+The leaderboard ranks submissions by normalized_equal_pollutant_mae.
+Lower is better.
+
+The score is designed so every pollutant has the same influence on the final
+result. This avoids CO dominating the metric just because CO is measured on a
+larger numeric scale than PM2.5, SO2, NO2, or O3.
+
+There are three equal-weighting layers:
+
+  1. Each station contributes equally within a target.
+  2. Each forecast horizon contributes equally within a pollutant.
+  3. Each pollutant contributes equally to the final score.
+
+Pollutant scales are fixed public-train IQR values:
+
+  pm25: 93.0
+  pm10: 114.0
+  so2:  19.0
+  no2:  48.0
+  co:   1100.0
+  o3:   70.0
+
+For each pollutant P, horizon H, and station S:
+
+  station_mae(P, H, S) =
+    mean(abs(predicted(P, H) - true(P, H))) over scored test rows at station S
+
+For each pollutant P and horizon H:
+
+  station_avg_mae(P, H) =
+    mean(station_mae(P, H, S)) across all 12 stations
+
+Normalize by the pollutant scale:
+
+  normalized_target_mae(P, H) =
+    station_avg_mae(P, H) / pollutant_scale(P)
+
+Average equally across horizons:
+
+  pollutant_score(P) =
+    mean(normalized_target_mae(P, H)) across 3h, 6h, 12h, 24h, 48h
+
+Final score:
+
+  normalized_equal_pollutant_mae =
+    mean(pollutant_score(P)) across PM2.5, PM10, SO2, NO2, CO, O3
+
+Secondary Diagnostics
+---------------------
+
+The organizer scorer also reports:
+
+  - Raw per-target station-averaged MAE
+  - Per-pollutant normalized station MAE
+  - Raw overall average station MAE as a diagnostic only
+  - Global MAE and RMSE per target
+
+Submission Validation
+---------------------
+
+The scorer rejects submissions with:
+
+  - Missing required columns: row_id or any of the 30 target columns
+  - Duplicate row_id values
+  - Missing or extra row_id values relative to the private solution
+  - Non-numeric, NaN, or negative predictions in any target column
+  - Wrong row count
+
+Required columns, 31 total:
+
+  row_id,
+  target_pm25_3h, target_pm25_6h, target_pm25_12h, target_pm25_24h, target_pm25_48h,
+  target_pm10_3h, target_pm10_6h, target_pm10_12h, target_pm10_24h, target_pm10_48h,
+  target_so2_3h, target_so2_6h, target_so2_12h, target_so2_24h, target_so2_48h,
+  target_no2_3h, target_no2_6h, target_no2_12h, target_no2_24h, target_no2_48h,
+  target_co_3h, target_co_6h, target_co_12h, target_co_24h, target_co_48h,
+  target_o3_3h, target_o3_6h, target_o3_12h, target_o3_24h, target_o3_48h
+
+Leakage Note
+------------
+
+The public test set contains sparse forecast origins. For each station, public
+test origins are at least 61 hours apart. The max target horizon is 48h and the
+max public feature lookback is 12h, so this spacing prevents another public row
+from revealing a hidden target through current, lag, or rolling features.

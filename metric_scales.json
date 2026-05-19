@@ -1,0 +1,28 @@
+{
+  "metric": "normalized_equal_pollutant_mae",
+  "lower_is_better": true,
+  "scale_source": "Public train current pollutant columns; IQR = Q75 - Q25",
+  "pollutant_scales": {
+    "pm25": 93.0,
+    "pm10": 114.0,
+    "so2": 19.0,
+    "no2": 48.0,
+    "co": 1100.0,
+    "o3": 70.0
+  },
+  "pollutant_weights": {
+    "pm25": 1.0,
+    "pm10": 1.0,
+    "so2": 1.0,
+    "no2": 1.0,
+    "co": 1.0,
+    "o3": 1.0
+  },
+  "horizon_weights": {
+    "3h": 1.0,
+    "6h": 1.0,
+    "12h": 1.0,
+    "24h": 1.0,
+    "48h": 1.0
+  }
+}
